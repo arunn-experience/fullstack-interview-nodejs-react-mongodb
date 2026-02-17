@@ -16,13 +16,32 @@ import './TaskForm.css';
  * - How would you handle more complex forms? (Formik, React Hook Form)
  */
 
-function TaskForm({ onSubmit, isLoading }) {
+function TaskForm({ onSubmit, isLoading, isEditing = true , setnewPriority = () => {}}) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [priority, setPriority] = useState('medium')
+  // const newPriority = ""
+
+  // function callUpdate(){
+  //       e.preventDefault();
+
+
+  //           // Basic validation
+  //   if (!title.trim()) {
+  //     alert('Please enter a task title');
+  //     return;
+  //   }
+  // }
+
 
   const handleSubmit = (e) => {
+
+
+
+
+
     e.preventDefault();
-    
+
     // Basic validation
     if (!title.trim()) {
       alert('Please enter a task title');
@@ -43,7 +62,7 @@ function TaskForm({ onSubmit, isLoading }) {
   return (
     <form className="task-form" onSubmit={handleSubmit}>
       <h2>Add New Task</h2>
-      
+
       <div className="form-group">
         <label htmlFor="title">Title *</label>
         <input
@@ -69,6 +88,31 @@ function TaskForm({ onSubmit, isLoading }) {
           maxLength={500}
         />
       </div>
+
+      <select value={priority} onChange={(e) => {
+
+
+
+        setPriority(e.target.value)
+      }} >
+
+        {
+
+          ["low", "medium", "high"].map((option, index) => {
+            return (
+              <>
+                <option >{option}</option>
+
+              </>
+            )
+          })
+
+
+
+        }
+
+
+      </select>
 
       <button type="submit" className="btn btn-primary" disabled={isLoading}>
         {isLoading ? 'Adding...' : 'Add Task'}

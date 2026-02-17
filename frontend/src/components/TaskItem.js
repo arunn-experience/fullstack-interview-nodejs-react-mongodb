@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import './TaskItem.css';
+import TaskForm from './TaskForm';
+import { taskAPI } from '../services/api';
 
 /**
  * TaskItem Component
@@ -19,6 +21,12 @@ import './TaskItem.css';
 
 function TaskItem({ task, onToggleComplete, onDelete }) {
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isTaskFormOpen, setTaskFormOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState(null);
+  const [ priority, setPriority] = useState("")
+
 
   const handleToggleComplete = () => {
     onToggleComplete(task._id, !task.completed);
@@ -36,42 +44,107 @@ function TaskItem({ task, onToggleComplete, onDelete }) {
     }
   };
 
+  const ColorHelper = {
+    "low": "green",
+    "medium": "yellow",
+    "high": "red"
+  }
+
+  const handleUpdateForm = async (task) => {
+    try {
+      setIsSubmitting(true);
+      setError(null);
+
+      let clonedTask = { ...task };
+
+      clonedTask.priority = "meeidum";
+
+
+      const response = await taskAPI.updateTask(clonedTask);
+    } catch (error) {
+      setError(error.message);
+      console.error('Error creating task:', error);
+    }
+  }
+
+
   return (
-    <div className={`task-item ${task.completed ? 'completed' : ''}`}>
-      <div className="task-content">
-        <div className="task-header">
-          <h3>{task.title}</h3>
-          <span className="task-status">
-            {task.completed ? '✓ Completed' : '○ Pending'}
-          </span>
+
+    <>
+
+
+      {
+        isTaskFormOpen && (
+          <>
+            <TaskForm onSubmit={handleUpdateForm} isEditing
+            
+            setnewPriority={setPriority}
+            />
+
+          </>
+        )
+      }
+      <div className={`task-item ${task.completed ? 'completed' : ''}`}
+
+        onClick={(e) => setTaskFormOpen(true)}
+      >
+        <div className="task-content">
+          <div className="task-header">
+
+
+            <h1
+              aria-label='priority-picker'
+              style={{
+                backgroundColor: `${ColorHelper[task.priority]}`
+              }}
+
+
+            >{task.priority}</h1>
+            <h3
+              aria-label='title'
+
+            >{task.title}</h3>
+            <span className="task-status">
+              {task.completed ? '✓ Completed' : '○ Pending'}
+            </span>
+          </div>
+
+          {task.description && (
+            <p
+
+              aria-label="description" className="task-description">{task.description}</p>
+          )}
+
+          <div className="task-meta">
+            <small>Created: {new Date(task.createdAt).toLocaleDateString()}</small>
+          </div>
         </div>
-        
-        {task.description && (
-          <p className="task-description">{task.description}</p>
-        )}
-        
-        <div className="task-meta">
-          <small>Created: {new Date(task.createdAt).toLocaleDateString()}</small>
+
+        <div className="task-actions">
+          <button
+
+            aria-label="Call to action"
+            className={`btn ${task.completed ? 'btn-primary' : 'btn-success'}`}
+            onClick={handleToggleComplete}
+          >
+            {task.completed ? 'Mark Incomplete' : 'Mark Complete'}
+          </button>
+
+          <button
+            className="btn btn-danger"
+            onClick={handleDelete}
+            disabled={isDeleting}
+          >
+            {isDeleting ? 'Deleting...' : 'Delete'}
+          </button>
         </div>
       </div>
 
-      <div className="task-actions">
-        <button
-          className={`btn ${task.completed ? 'btn-primary' : 'btn-success'}`}
-          onClick={handleToggleComplete}
-        >
-          {task.completed ? 'Mark Incomplete' : 'Mark Complete'}
-        </button>
-        
-        <button
-          className="btn btn-danger"
-          onClick={handleDelete}
-          disabled={isDeleting}
-        >
-          {isDeleting ? 'Deleting...' : 'Delete'}
-        </button>
-      </div>
-    </div>
+
+
+
+
+    </>
   );
 }
 
