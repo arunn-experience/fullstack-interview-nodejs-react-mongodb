@@ -57,7 +57,7 @@ function TaskItem({ task, onToggleComplete, onDelete }) {
 
       let clonedTask = { ...task };
 
-      clonedTask.priority = newPriority;
+      clonedTask.priority = "meeidum";
 
 
       const response = await taskAPI.updateTask(clonedTask);
